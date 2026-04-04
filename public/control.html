@@ -1,3 +1,77 @@
 <!DOCTYPE html>
-<html><head><title>OBS Bible - Control</title></head>
-<body><h1>Control Panel - Coming Soon</h1></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBS Bible - Control Panel</title>
+  <link rel="stylesheet" href="/css/control.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-title">OBS Bible</div>
+    <div class="version-switcher" id="version-switcher"></div>
+    <button class="btn-toggle" id="btn-toggle" onclick="toggleVisibility()">SHOW</button>
+  </header>
+
+  <!-- Search -->
+  <section class="section">
+    <div class="search-wrapper">
+      <input type="text" id="search-input" class="search-input" placeholder="Search... e.g. John 3:16" autocomplete="off">
+      <div id="search-suggestions" class="search-suggestions hidden"></div>
+    </div>
+  </section>
+
+  <!-- Verse Selector -->
+  <section class="section">
+    <div class="selector-row">
+      <select id="select-book" class="select" onchange="onBookChange()">
+        <option value="">Book</option>
+      </select>
+      <select id="select-chapter" class="select" onchange="onChapterChange()">
+        <option value="">Ch</option>
+      </select>
+      <select id="select-verse-start" class="select" onchange="onVerseChange()">
+        <option value="">V</option>
+      </select>
+      <span class="range-separator">to</span>
+      <select id="select-verse-end" class="select" onchange="onVerseChange()">
+        <option value="">V</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- Preview -->
+  <section class="section">
+    <div class="preview" id="preview">
+      <div class="preview-ref" id="preview-ref">Select a verse</div>
+      <div class="preview-text" id="preview-text"></div>
+    </div>
+  </section>
+
+  <!-- Navigation -->
+  <section class="section">
+    <div class="nav-row">
+      <button class="btn-nav" onclick="prevChapter()">&#9664; Prev Ch</button>
+      <button class="btn-nav" onclick="prevVerse()">&#9664; Prev</button>
+      <button class="btn-nav" onclick="nextVerse()">Next &#9654;</button>
+      <button class="btn-nav" onclick="nextChapter()">Next Ch &#9654;</button>
+    </div>
+  </section>
+
+  <!-- Style Picker -->
+  <section class="section">
+    <div class="section-label">Display Style</div>
+    <div class="style-grid">
+      <button class="btn-style active" data-style="gradient" onclick="selectStyle('gradient')">Clean Gradient</button>
+      <button class="btn-style" data-style="solid" onclick="selectStyle('solid')">Solid Bar</button>
+      <button class="btn-style" data-style="frosted" onclick="selectStyle('frosted')">Frosted Glass</button>
+      <button class="btn-style" data-style="fullscreen" onclick="selectStyle('fullscreen')">Full Screen</button>
+    </div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/search.js"></script>
+  <script src="/js/control.js"></script>
+</body>
+</html>
