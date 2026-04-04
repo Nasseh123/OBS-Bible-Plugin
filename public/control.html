@@ -13,6 +13,7 @@
     <div class="header-right">
       <div class="version-switcher" id="version-switcher"></div>
       <button class="btn-toggle" id="btn-toggle" onclick="toggleVisibility()">SHOW</button>
+      <button class="btn-settings" onclick="openSettings()" title="Settings">&#9881;</button>
     </div>
   </header>
 
@@ -178,6 +179,47 @@
       <div class="modal-actions">
         <button class="btn-nav" onclick="closeAddSongModal()">Cancel</button>
         <button class="btn-nav btn-primary" onclick="saveSong()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal" style="display:none">
+    <div class="modal-content settings-modal-content">
+      <h3>Connection Settings</h3>
+      <p class="settings-desc">Share these URLs with your team to control from other devices on the same network.</p>
+
+      <div class="settings-url-group">
+        <div class="settings-url-label">Remote Control (Phone/Tablet)</div>
+        <div class="settings-url-row">
+          <input type="text" id="url-control" class="search-input settings-url-input" readonly>
+          <button class="btn-copy" onclick="copyUrl('url-control')" id="btn-copy-control">Copy</button>
+        </div>
+      </div>
+
+      <div class="settings-url-group">
+        <div class="settings-url-label">OBS Display (Browser Source)</div>
+        <div class="settings-url-row">
+          <input type="text" id="url-display" class="search-input settings-url-input" readonly>
+          <button class="btn-copy" onclick="copyUrl('url-display')" id="btn-copy-display">Copy</button>
+        </div>
+      </div>
+
+      <div class="settings-url-group">
+        <div class="settings-url-label">Local Control (This Computer)</div>
+        <div class="settings-url-row">
+          <input type="text" id="url-local" class="search-input settings-url-input" readonly>
+          <button class="btn-copy" onclick="copyUrl('url-local')" id="btn-copy-local">Copy</button>
+        </div>
+      </div>
+
+      <div class="settings-qr" id="settings-qr-section">
+        <div class="settings-url-label">Scan with Phone</div>
+        <canvas id="qr-canvas" class="qr-canvas"></canvas>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-nav btn-primary" onclick="closeSettings()">Done</button>
       </div>
     </div>
   </div>

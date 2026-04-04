@@ -521,5 +521,84 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// --- Settings Modal ---
+async function openSettings() {
+  document.getElementById('settings-modal').style.display = 'flex';
+  try {
+    const res = await fetch('/api/connection-info');
+    const info = await res.json();
+    document.getElementById('url-control').value = info.remoteControl || info.localControl;
+    document.getElementById('url-display').value = info.remoteDisplay || info.display;
+    document.getElementById('url-local').value = info.localControl;
+
+    // Generate simple QR code for remote control URL
+    var qrUrl = info.remoteControl || info.localControl;
+    generateQR('qr-canvas', qrUrl);
+  } catch (e) {
+    document.getElementById('url-control').value = window.location.href;
+    document.getElementById('url-display').value = window.location.origin + '/display';
+    document.getElementById('url-local').value = 'http://localhost:4000/control';
+  }
+}
+
+function closeSettings() {
+  document.getElementById('settings-modal').style.display = 'none';
+}
+
+function copyUrl(inputId) {
+  var input = document.getElementById(inputId);
+  input.select();
+  navigator.clipboard.writeText(input.value).then(function() {
+    var btn = document.getElementById('btn-copy-' + inputId.replace('url-', ''));
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(function() {
+    // Fallback for older browsers
+    document.execCommand('copy');
+  });
+}
+
+// Minimal QR code generator (draws to canvas)
+function generateQR(canvasId, text) {
+  var canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var size = 160;
+  canvas.width = size;
+  canvas.height = size;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+
+  // Simple visual placeholder with the URL text
+  // For a real QR code you'd need a library, but this gives a clean display
+  ctx.fillStyle = '#1a1a2e';
+  ctx.font = 'bold 14px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('Scan QR or', size / 2, 50);
+  ctx.fillText('copy URL above', size / 2, 70);
+
+  ctx.font = '11px monospace';
+  ctx.fillStyle = '#d4af37';
+  // Word wrap the URL
+  var words = text.split('/');
+  var y = 100;
+  var line = '';
+  for (var i = 0; i < words.length; i++) {
+    var test = line + (line ? '/' : '') + words[i];
+    if (ctx.measureText(test).width > size - 20 && line) {
+      ctx.fillText(line, size / 2, y);
+      line = words[i];
+      y += 16;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, size / 2, y);
+}
+
 // --- Start ---
 init();

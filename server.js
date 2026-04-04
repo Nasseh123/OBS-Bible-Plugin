@@ -210,6 +210,30 @@ app.delete('/api/pins', express.json(), (req, res) => {
   res.json(data);
 });
 
+// --- Connection info API ---
+app.get('/api/connection-info', (req, res) => {
+  const os = require('os');
+  const nets = os.networkInterfaces();
+  let localIP = null;
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name]) {
+      if (net.family === 'IPv4' && !net.internal) {
+        localIP = net.address;
+        break;
+      }
+    }
+    if (localIP) break;
+  }
+  res.json({
+    localControl: `http://localhost:${PORT}/control`,
+    remoteControl: localIP ? `http://${localIP}:${PORT}/control` : null,
+    display: `http://localhost:${PORT}/display`,
+    remoteDisplay: localIP ? `http://${localIP}:${PORT}/display` : null,
+    ip: localIP,
+    port: PORT
+  });
+});
+
 // --- Routes for control and display pages ---
 app.get('/control', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'control.html'));
