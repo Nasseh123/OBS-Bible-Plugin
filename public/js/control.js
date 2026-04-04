@@ -1,18 +1,24 @@
 const socket = io();
+window._socket = socket;
 
 // --- State ---
 let currentVersion = null;
+let secondaryVersion = null;
 let currentBook = null;
 let currentChapter = null;
 let currentStartVerse = null;
 let currentEndVerse = null;
 let currentStyle = 'gradient';
+let currentAnimation = 'fade';
 let isVisible = false;
 let currentVerseData = null;
+let secondaryVerseData = null;
 let availableVersions = [];
 let bookList = [];
 let chapterList = [];
 let verseCount = 0;
+let pins = [];
+let history = [];
 
 // --- DOM Elements ---
 const versionSwitcher = document.getElementById('version-switcher');
@@ -25,15 +31,22 @@ const selectVerseStart = document.getElementById('select-verse-start');
 const selectVerseEnd = document.getElementById('select-verse-end');
 const previewRef = document.getElementById('preview-ref');
 const previewText = document.getElementById('preview-text');
+const previewSecondary = document.getElementById('preview-secondary');
+const selectSecondaryVersion = document.getElementById('select-secondary-version');
+
+// --- Tab Switching ---
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+  document.querySelectorAll('.tab-content').forEach(tc => tc.classList.toggle('active', tc.id === 'tab-' + tabName));
+  if (tabName === 'songs') loadSongsList();
+}
 
 // --- Init ---
 socket.emit('register-controller');
 
 socket.on('state-sync', (state) => {
-  if (state.style) {
-    currentStyle = state.style;
-    updateStyleButtons();
-  }
+  if (state.style) { currentStyle = state.style; updateStyleButtons(); }
+  if (state.animation) { currentAnimation = state.animation; updateAnimButtons(); }
   isVisible = state.visible;
   updateToggleButton();
   if (state.verse) {
@@ -50,11 +63,14 @@ async function init() {
   const res = await fetch('/api/versions');
   availableVersions = await res.json();
   renderVersionButtons();
+  populateSecondaryVersionSelect();
   if (availableVersions.length > 0 && !currentVersion) {
     selectVersion(availableVersions[0]);
   } else if (currentVersion) {
     selectVersion(currentVersion);
   }
+  loadPinsData();
+  updateToggleButton();
 }
 
 // --- Version Switcher ---
@@ -69,16 +85,31 @@ function renderVersionButtons() {
   }
 }
 
+function populateSecondaryVersionSelect() {
+  selectSecondaryVersion.innerHTML = '<option value="">+ Secondary Version</option>';
+  for (const v of availableVersions) {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = v;
+    selectSecondaryVersion.appendChild(opt);
+  }
+}
+
 async function selectVersion(version) {
   currentVersion = version;
   renderVersionButtons();
-  const res = await fetch(`/api/books?version=${encodeURIComponent(version)}`);
+  const res = await fetch('/api/books?version=' + encodeURIComponent(version));
   bookList = await res.json();
   populateBookSelect();
   if (currentBook) {
     selectBook.value = currentBook;
     await onBookChange();
   }
+}
+
+function onSecondaryVersionChange() {
+  secondaryVersion = selectSecondaryVersion.value || null;
+  fetchAndPreview();
 }
 
 // --- Book/Chapter/Verse Selectors ---
@@ -96,7 +127,7 @@ async function onBookChange() {
   const book = selectBook.value;
   if (!book) return;
   currentBook = book;
-  const res = await fetch(`/api/chapters?version=${encodeURIComponent(currentVersion)}&book=${encodeURIComponent(book)}`);
+  const res = await fetch('/api/chapters?version=' + encodeURIComponent(currentVersion) + '&book=' + encodeURIComponent(book));
   chapterList = await res.json();
   selectChapter.innerHTML = '<option value="">Ch</option>';
   for (const c of chapterList) {
@@ -123,12 +154,10 @@ async function onChapterChange() {
   selectVerseEnd.innerHTML = '<option value="">V</option>';
   for (let i = 1; i <= verseCount; i++) {
     const opt1 = document.createElement('option');
-    opt1.value = i;
-    opt1.textContent = i;
+    opt1.value = i; opt1.textContent = i;
     selectVerseStart.appendChild(opt1);
     const opt2 = document.createElement('option');
-    opt2.value = i;
-    opt2.textContent = i;
+    opt2.value = i; opt2.textContent = i;
     selectVerseEnd.appendChild(opt2);
   }
   if (currentStartVerse) {
@@ -153,29 +182,46 @@ async function onVerseChange() {
 async function fetchAndPreview() {
   if (!currentVersion || !currentBook || !currentChapter || !currentStartVerse) return;
   try {
-    const url = `/api/verses?version=${encodeURIComponent(currentVersion)}&book=${encodeURIComponent(currentBook)}&chapter=${currentChapter}&startVerse=${currentStartVerse}&endVerse=${currentEndVerse}`;
+    const url = '/api/verses?version=' + encodeURIComponent(currentVersion) + '&book=' + encodeURIComponent(currentBook) + '&chapter=' + currentChapter + '&startVerse=' + currentStartVerse + '&endVerse=' + currentEndVerse;
     const res = await fetch(url);
     if (!res.ok) {
       previewRef.textContent = 'Verse not found';
       previewText.textContent = '';
       previewText.className = 'preview-text preview-error';
+      previewSecondary.textContent = '';
       return;
     }
     const data = await res.json();
     currentVerseData = data;
-    const rangeStr = data.startVerse === data.endVerse ? `${data.startVerse}` : `${data.startVerse}-${data.endVerse}`;
-    previewRef.textContent = `${data.book} ${data.chapter}:${rangeStr} — ${data.version}`;
+    const rangeStr = data.startVerse === data.endVerse ? '' + data.startVerse : data.startVerse + '-' + data.endVerse;
+    previewRef.textContent = data.book + ' ' + data.chapter + ':' + rangeStr + ' \u2014 ' + data.version;
     previewText.className = 'preview-text';
     if (data.verses.length > 1) {
       previewText.innerHTML = data.verses.map(v =>
-        `<sup style="color:rgba(255,255,255,0.4);font-size:10px;">${v.verse}</sup> ${v.text}`
+        '<sup style="color:rgba(255,255,255,0.4);font-size:10px;">' + v.verse + '</sup> ' + v.text
       ).join(' ');
     } else {
       previewText.textContent = data.verses[0].text;
     }
-    if (isVisible) {
-      sendShowVerse();
+
+    // Fetch secondary version
+    secondaryVerseData = null;
+    previewSecondary.textContent = '';
+    if (secondaryVersion && secondaryVersion !== currentVersion) {
+      try {
+        const url2 = '/api/verses?version=' + encodeURIComponent(secondaryVersion) + '&book=' + encodeURIComponent(currentBook) + '&chapter=' + currentChapter + '&startVerse=' + currentStartVerse + '&endVerse=' + currentEndVerse;
+        const res2 = await fetch(url2);
+        if (res2.ok) {
+          secondaryVerseData = await res2.json();
+          const secText = secondaryVerseData.verses.map(v => v.text).join(' ');
+          previewSecondary.textContent = secondaryVersion + ': ' + secText;
+        }
+      } catch (e) { /* secondary version may not have this verse */ }
     }
+
+    addToHistory(data);
+    updatePinButton();
+    if (isVisible) sendShowVerse();
   } catch (err) {
     previewRef.textContent = 'Error loading verse';
     previewText.textContent = '';
@@ -188,9 +234,7 @@ function toggleVisibility() {
     socket.emit('hide');
     isVisible = false;
   } else {
-    if (currentVerseData) {
-      sendShowVerse();
-    }
+    if (currentVerseData) sendShowVerse();
     isVisible = true;
   }
   updateToggleButton();
@@ -199,13 +243,17 @@ function toggleVisibility() {
 function sendShowVerse() {
   if (!currentVerseData) return;
   socket.emit('show-verse', {
-    version: currentVerseData.version,
-    book: currentVerseData.book,
-    chapter: currentVerseData.chapter,
-    startVerse: currentVerseData.startVerse,
-    endVerse: currentVerseData.endVerse,
-    verses: currentVerseData.verses,
-    style: currentStyle
+    verse: {
+      version: currentVerseData.version,
+      book: currentVerseData.book,
+      chapter: currentVerseData.chapter,
+      startVerse: currentVerseData.startVerse,
+      endVerse: currentVerseData.endVerse,
+      verses: currentVerseData.verses
+    },
+    secondaryVerse: secondaryVerseData || null,
+    style: currentStyle,
+    animation: currentAnimation
   });
 }
 
@@ -250,14 +298,11 @@ function nextChapter() {
   const idx = chapterList.findIndex(c => c.chapter === currentChapter);
   if (idx < 0 || idx >= chapterList.length - 1) return;
   currentChapter = chapterList[idx + 1].chapter;
-  currentStartVerse = 1;
-  currentEndVerse = 1;
+  currentStartVerse = 1; currentEndVerse = 1;
   selectChapter.value = currentChapter;
   onChapterChange().then(() => {
-    selectVerseStart.value = 1;
-    selectVerseEnd.value = 1;
-    currentStartVerse = 1;
-    currentEndVerse = 1;
+    selectVerseStart.value = 1; selectVerseEnd.value = 1;
+    currentStartVerse = 1; currentEndVerse = 1;
     fetchAndPreview();
   });
 }
@@ -267,14 +312,11 @@ function prevChapter() {
   const idx = chapterList.findIndex(c => c.chapter === currentChapter);
   if (idx <= 0) return;
   currentChapter = chapterList[idx - 1].chapter;
-  currentStartVerse = 1;
-  currentEndVerse = 1;
+  currentStartVerse = 1; currentEndVerse = 1;
   selectChapter.value = currentChapter;
   onChapterChange().then(() => {
-    selectVerseStart.value = 1;
-    selectVerseEnd.value = 1;
-    currentStartVerse = 1;
-    currentEndVerse = 1;
+    selectVerseStart.value = 1; selectVerseEnd.value = 1;
+    currentStartVerse = 1; currentEndVerse = 1;
     fetchAndPreview();
   });
 }
@@ -284,9 +326,7 @@ function selectStyle(style) {
   currentStyle = style;
   updateStyleButtons();
   socket.emit('change-style', { style });
-  if (isVisible && currentVerseData) {
-    sendShowVerse();
-  }
+  if (isVisible && currentVerseData) sendShowVerse();
 }
 
 function updateStyleButtons() {
@@ -295,18 +335,144 @@ function updateStyleButtons() {
   });
 }
 
+// --- Animation ---
+function selectAnimation(anim) {
+  currentAnimation = anim;
+  updateAnimButtons();
+  socket.emit('change-animation', { animation: anim });
+}
+
+function updateAnimButtons() {
+  document.querySelectorAll('.btn-anim').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.anim === currentAnimation);
+  });
+}
+
+// --- Background ---
+function onBgTypeChange() {
+  const type = document.getElementById('bg-type').value;
+  const valInput = document.getElementById('bg-value');
+  const colorInput = document.getElementById('bg-color');
+  valInput.style.display = (type === 'image' || type === 'video') ? 'block' : 'none';
+  colorInput.style.display = type === 'color' ? 'block' : 'none';
+  if (type === 'none') socket.emit('change-background', { type: 'none' });
+}
+
+function onBgValueChange() {
+  const type = document.getElementById('bg-type').value;
+  const value = document.getElementById('bg-value').value.trim();
+  if (value) socket.emit('change-background', { type: type, value: value });
+}
+
+function onBgColorChange() {
+  const value = document.getElementById('bg-color').value;
+  socket.emit('change-background', { type: 'color', value: value });
+}
+
+// --- Pins ---
+async function loadPinsData() {
+  try {
+    const res = await fetch('/api/pins');
+    const data = await res.json();
+    pins = data.pins || [];
+    renderPins();
+  } catch (e) { pins = []; }
+}
+
+function renderPins() {
+  const container = document.getElementById('pins-list');
+  const section = document.getElementById('pins-section');
+  if (!container) return;
+  container.innerHTML = '';
+  if (pins.length === 0) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  for (const pin of pins) {
+    const div = document.createElement('div');
+    div.className = 'pin-item';
+    div.textContent = pin.ref;
+    div.onclick = () => goToRef(pin);
+    container.appendChild(div);
+  }
+}
+
+async function togglePin() {
+  if (!currentVerseData) return;
+  const rangeStr = currentVerseData.startVerse === currentVerseData.endVerse
+    ? '' + currentVerseData.startVerse : currentVerseData.startVerse + '-' + currentVerseData.endVerse;
+  const ref = currentVerseData.book + ' ' + currentVerseData.chapter + ':' + rangeStr;
+  const version = currentVerseData.version;
+  const isPinned = pins.find(p => p.ref === ref && p.version === version);
+  if (isPinned) {
+    await fetch('/api/pins', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: ref, version: version }) });
+  } else {
+    await fetch('/api/pins', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: ref, version: version, book: currentVerseData.book, chapter: currentVerseData.chapter, startVerse: currentVerseData.startVerse, endVerse: currentVerseData.endVerse })
+    });
+  }
+  await loadPinsData();
+  updatePinButton();
+}
+
+function updatePinButton() {
+  const btn = document.getElementById('btn-pin');
+  if (!btn || !currentVerseData) return;
+  const rangeStr = currentVerseData.startVerse === currentVerseData.endVerse
+    ? '' + currentVerseData.startVerse : currentVerseData.startVerse + '-' + currentVerseData.endVerse;
+  const ref = currentVerseData.book + ' ' + currentVerseData.chapter + ':' + rangeStr;
+  const isPinned = pins.find(p => p.ref === ref && p.version === currentVerseData.version);
+  btn.classList.toggle('pinned', !!isPinned);
+  btn.textContent = isPinned ? 'Pinned' : 'Pin';
+}
+
+function goToRef(pin) {
+  currentBook = pin.book;
+  currentChapter = pin.chapter;
+  currentStartVerse = pin.startVerse;
+  currentEndVerse = pin.endVerse;
+  if (pin.version && pin.version !== currentVersion) selectVersion(pin.version);
+  selectBook.value = pin.book;
+  onBookChange().then(() => {
+    selectChapter.value = pin.chapter;
+    onChapterChange().then(() => {
+      selectVerseStart.value = pin.startVerse;
+      selectVerseEnd.value = pin.endVerse;
+      fetchAndPreview();
+    });
+  });
+}
+
+// --- History ---
+function addToHistory(data) {
+  const rangeStr = data.startVerse === data.endVerse ? '' + data.startVerse : data.startVerse + '-' + data.endVerse;
+  const ref = data.book + ' ' + data.chapter + ':' + rangeStr;
+  history = history.filter(h => h.ref !== ref);
+  history.unshift({ ref: ref, version: data.version, book: data.book, chapter: data.chapter, startVerse: data.startVerse, endVerse: data.endVerse });
+  if (history.length > 10) history.pop();
+  renderHistory();
+}
+
+function renderHistory() {
+  const container = document.getElementById('history-list');
+  const section = document.getElementById('history-section');
+  if (!container) return;
+  container.innerHTML = '';
+  if (history.length === 0) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  for (const item of history) {
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    div.textContent = item.ref;
+    div.onclick = () => goToRef(item);
+    container.appendChild(div);
+  }
+}
+
 // --- Search ---
 searchInput.addEventListener('input', () => {
   const val = searchInput.value.trim();
-  if (val.length < 2) {
-    searchSuggestions.classList.add('hidden');
-    return;
-  }
+  if (val.length < 2) { searchSuggestions.classList.add('hidden'); return; }
   const ref = parseReference(val);
-  if (ref) {
-    searchSuggestions.classList.add('hidden');
-    return;
-  }
+  if (ref) { searchSuggestions.classList.add('hidden'); return; }
   const suggestions = getBookSuggestions(val);
   if (suggestions.length > 0) {
     searchSuggestions.innerHTML = '';
