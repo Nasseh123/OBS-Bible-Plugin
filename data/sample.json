@@ -1,0 +1,51 @@
+{
+  "version": "SAMPLE",
+  "books": [
+    {
+      "name": "Psalms",
+      "abbrev": "Ps",
+      "chapters": [
+        {
+          "chapter": 23,
+          "verses": [
+            { "verse": 1, "text": "The LORD is my shepherd; I shall not want." },
+            { "verse": 2, "text": "He makes me lie down in green pastures. He leads me beside still waters." },
+            { "verse": 3, "text": "He restores my soul. He leads me in paths of righteousness for his name's sake." },
+            { "verse": 4, "text": "Even though I walk through the valley of the shadow of death, I will fear no evil, for you are with me; your rod and your staff, they comfort me." },
+            { "verse": 5, "text": "You prepare a table before me in the presence of my enemies; you anoint my head with oil; my cup overflows." },
+            { "verse": 6, "text": "Surely goodness and mercy shall follow me all the days of my life, and I shall dwell in the house of the LORD forever." }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "John",
+      "abbrev": "Jn",
+      "chapters": [
+        {
+          "chapter": 3,
+          "verses": [
+            { "verse": 1, "text": "There was a man of the Pharisees named Nicodemus, a ruler of the Jews." },
+            { "verse": 2, "text": "This man came to Jesus by night and said to Him, \"Rabbi, we know that You are a teacher come from God; for no one can do these signs that You do unless God is with him.\"" },
+            { "verse": 3, "text": "Jesus answered and said to him, \"Most assuredly, I say to you, unless one is born again, he cannot see the kingdom of God.\"" },
+            { "verse": 14, "text": "And as Moses lifted up the serpent in the wilderness, even so must the Son of Man be lifted up," },
+            { "verse": 15, "text": "that whoever believes in Him should not perish but have eternal life." },
+            { "verse": 16, "text": "For God so loved the world that He gave His only begotten Son, that whoever believes in Him should not perish but have everlasting life." },
+            { "verse": 17, "text": "For God did not send His Son into the world to condemn the world, but that the world through Him might be saved." },
+            { "verse": 18, "text": "He who believes in Him is not condemned; but he who does not believe is condemned already, because he has not believed in the name of the only begotten Son of God." }
+          ]
+        },
+        {
+          "chapter": 14,
+          "verses": [
+            { "verse": 1, "text": "Let not your heart be troubled; you believe in God, believe also in Me." },
+            { "verse": 2, "text": "In My Father's house are many mansions; if it were not so, I would have told you. I go to prepare a place for you." },
+            { "verse": 3, "text": "And if I go and prepare a place for you, I will come again and receive you to Myself; that where I am, there you may be also." },
+            { "verse": 6, "text": "Jesus said to him, \"I am the way, the truth, and the life. No one comes to the Father except through Me.\"" },
+            { "verse": 27, "text": "Peace I leave with you, My peace I give to you; not as the world gives do I give to you. Let not your heart be troubled, neither let it be afraid." }
+          ]
+        }
+      ]
+    }
+  ]
+}
