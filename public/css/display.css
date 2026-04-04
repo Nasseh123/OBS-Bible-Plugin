@@ -30,6 +30,14 @@ body {
   opacity: 1;
 }
 
+/* --- Lower Third shared constraints --- */
+.verse-container.style-gradient,
+.verse-container.style-solid,
+.verse-container.style-frosted {
+  max-height: 360px; /* ~33% of 1080p — keeps it a true lower third */
+  overflow: hidden;
+}
+
 /* --- Style: Gradient Lower Third --- */
 .verse-container.style-gradient {
   position: absolute;

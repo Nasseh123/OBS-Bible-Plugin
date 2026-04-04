@@ -72,6 +72,7 @@ socket.on('change-background', (data) => {
 
 function setStyle(style) {
   verseContainer.className = 'verse-container style-' + style;
+  autoFitText();
 }
 
 function renderVerse(data) {
@@ -89,12 +90,46 @@ function renderVerse(data) {
   } else if (data.text) {
     verseTextEl.textContent = data.text;
   }
+
+  autoFitText();
+}
+
+// --- Auto-fit: shrink font when text overflows the lower third ---
+var BASE_FONT_SIZE = 28;
+var MIN_FONT_SIZE = 16;
+var MAX_LT_HEIGHT = 360; // must match CSS max-height
+
+function autoFitText() {
+  // Only scale for lower-third styles, not fullscreen
+  var style = verseContainer.className;
+  if (style.indexOf('style-fullscreen') !== -1) {
+    verseTextEl.style.fontSize = '';
+    secondaryTextEl.style.fontSize = '';
+    return;
+  }
+
+  // Reset to base size first
+  verseTextEl.style.fontSize = BASE_FONT_SIZE + 'px';
+  secondaryTextEl.style.fontSize = '';
+
+  // Measure and shrink until it fits
+  var fontSize = BASE_FONT_SIZE;
+  while (fontSize > MIN_FONT_SIZE && verseContainer.scrollHeight > MAX_LT_HEIGHT) {
+    fontSize -= 1;
+    verseTextEl.style.fontSize = fontSize + 'px';
+  }
+
+  // Scale secondary text proportionally
+  if (fontSize < BASE_FONT_SIZE) {
+    secondaryTextEl.style.fontSize = Math.round(fontSize * 0.75) + 'px';
+  }
 }
 
 function renderSong(data) {
   referenceEl.textContent = data.title + (data.author ? ' \u2014 ' + data.author : '');
   verseTextEl.textContent = data.text || '';
   secondaryTextEl.textContent = '';
+  autoFitText();
 }
 
 function renderSecondary(data) {
