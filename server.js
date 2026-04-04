@@ -6,6 +6,12 @@ const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
+
+// Allow connections from any device on the network
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  next();
+});
 const io = new Server(server);
 
 const PORT = process.env.PORT || 4000;
@@ -155,8 +161,20 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
+  const os = require('os');
+  const nets = os.networkInterfaces();
+  let localIP = 'localhost';
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name]) {
+      if (net.family === 'IPv4' && !net.internal) {
+        localIP = net.address;
+        break;
+      }
+    }
+  }
   console.log(`OBS Bible Plugin running on http://localhost:${PORT}`);
   console.log(`  Control panel: http://localhost:${PORT}/control`);
-  console.log(`  Display (OBS): http://localhost:${PORT}/display`);
+  console.log(`  Remote control: http://${localIP}:${PORT}/control`);
+  console.log(`  Display (OBS):  http://localhost:${PORT}/display`);
 });
