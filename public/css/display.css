@@ -190,3 +190,77 @@ body {
   margin-right: 2px;
   font-family: system-ui, -apple-system, sans-serif;
 }
+
+/* --- Background Layer --- */
+.bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 0.5s ease;
+}
+
+.bg-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  display: none;
+}
+
+/* --- Secondary Version --- */
+.secondary-text {
+  font-size: 0.75em;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 12px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.secondary-text:empty {
+  display: none;
+}
+
+.style-fullscreen .secondary-text {
+  text-align: center;
+  max-width: 1200px;
+}
+
+/* --- Animation Keyframes --- */
+@keyframes anim-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes anim-zoom {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes anim-slideUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes anim-scaleIn {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-in {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+.animate-in.anim-fade { animation-name: anim-fade; }
+.animate-in.anim-zoom { animation-name: anim-zoom; }
+.animate-in.anim-slideUp { animation-name: anim-slideUp; }
+.animate-in.anim-scaleIn { animation-name: anim-scaleIn; }
