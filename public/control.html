@@ -10,68 +10,182 @@
   <!-- Header -->
   <header class="header">
     <div class="header-title">OBS Bible</div>
-    <div class="version-switcher" id="version-switcher"></div>
-    <button class="btn-toggle" id="btn-toggle" onclick="toggleVisibility()">SHOW</button>
+    <div class="header-right">
+      <div class="version-switcher" id="version-switcher"></div>
+      <button class="btn-toggle" id="btn-toggle" onclick="toggleVisibility()">SHOW</button>
+    </div>
   </header>
 
-  <!-- Search -->
-  <section class="section">
-    <div class="search-wrapper">
-      <input type="text" id="search-input" class="search-input" placeholder="Search... e.g. John 3:16" autocomplete="off">
-      <div id="search-suggestions" class="search-suggestions hidden"></div>
-    </div>
-  </section>
+  <!-- Tabs -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="bible" onclick="switchTab('bible')">Bible</button>
+    <button class="tab" data-tab="songs" onclick="switchTab('songs')">Songs</button>
+    <button class="tab" data-tab="setlist" onclick="switchTab('setlist')">Setlist</button>
+  </nav>
 
-  <!-- Verse Selector -->
-  <section class="section">
-    <div class="selector-row">
-      <select id="select-book" class="select" onchange="onBookChange()">
-        <option value="">Book</option>
-      </select>
-      <select id="select-chapter" class="select" onchange="onChapterChange()">
-        <option value="">Ch</option>
-      </select>
-      <select id="select-verse-start" class="select" onchange="onVerseChange()">
-        <option value="">V</option>
-      </select>
-      <span class="range-separator">to</span>
-      <select id="select-verse-end" class="select" onchange="onVerseChange()">
-        <option value="">V</option>
-      </select>
-    </div>
-  </section>
+  <!-- Bible Tab -->
+  <div id="tab-bible" class="tab-content active">
+    <section class="section">
+      <div class="search-wrapper">
+        <input type="text" id="search-input" class="search-input" placeholder="Search... e.g. John 3:16" autocomplete="off">
+        <div id="search-suggestions" class="search-suggestions hidden"></div>
+      </div>
+    </section>
+    <section class="section" id="pins-section" style="display:none">
+      <div class="section-label">Pinned</div>
+      <div id="pins-list" class="pins-list"></div>
+    </section>
+    <section class="section" id="history-section" style="display:none">
+      <div class="section-label">Recent</div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+    <section class="section">
+      <div class="selector-row">
+        <select id="select-book" class="select" onchange="onBookChange()">
+          <option value="">Book</option>
+        </select>
+        <select id="select-chapter" class="select" onchange="onChapterChange()">
+          <option value="">Ch</option>
+        </select>
+        <select id="select-verse-start" class="select" onchange="onVerseChange()">
+          <option value="">V</option>
+        </select>
+        <span class="range-separator">to</span>
+        <select id="select-verse-end" class="select" onchange="onVerseChange()">
+          <option value="">V</option>
+        </select>
+      </div>
+    </section>
+    <section class="section">
+      <div class="selector-row">
+        <select id="select-secondary-version" class="select" onchange="onSecondaryVersionChange()">
+          <option value="">+ Secondary Version</option>
+        </select>
+        <button class="btn-pin" id="btn-pin" onclick="togglePin()" title="Pin this reference">Pin</button>
+      </div>
+    </section>
+    <section class="section">
+      <div class="preview" id="preview">
+        <div class="preview-ref" id="preview-ref">Select a verse</div>
+        <div class="preview-text" id="preview-text"></div>
+        <div class="preview-secondary" id="preview-secondary"></div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="nav-row">
+        <button class="btn-nav" onclick="prevChapter()">&#9664; Prev Ch</button>
+        <button class="btn-nav" onclick="prevVerse()">&#9664; Prev</button>
+        <button class="btn-nav" onclick="nextVerse()">Next &#9654;</button>
+        <button class="btn-nav" onclick="nextChapter()">Next Ch &#9654;</button>
+      </div>
+    </section>
+  </div>
 
-  <!-- Preview -->
-  <section class="section">
-    <div class="preview" id="preview">
-      <div class="preview-ref" id="preview-ref">Select a verse</div>
-      <div class="preview-text" id="preview-text"></div>
+  <!-- Songs Tab -->
+  <div id="tab-songs" class="tab-content">
+    <section class="section">
+      <div class="song-controls">
+        <input type="text" id="song-search" class="search-input" placeholder="Search songs..." autocomplete="off">
+        <button class="btn-add" onclick="showAddSongModal()">+ New</button>
+      </div>
+    </section>
+    <section class="section">
+      <div id="song-list" class="song-list"></div>
+    </section>
+    <div id="song-editor" class="song-editor" style="display:none">
+      <section class="section">
+        <div class="song-editor-header">
+          <div>
+            <div class="song-editor-title" id="song-editor-title"></div>
+            <div class="song-editor-author" id="song-editor-author"></div>
+          </div>
+          <div class="song-editor-actions">
+            <button class="btn-small" onclick="editSongDetails()">Edit</button>
+            <button class="btn-small btn-danger" onclick="deleteSong()">Delete</button>
+            <button class="btn-small" onclick="addSongToSetlist()">+ Setlist</button>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div id="song-lines" class="song-lines"></div>
+      </section>
+      <section class="section">
+        <div class="nav-row">
+          <button class="btn-nav" onclick="prevSongLine()">&#9664; Prev</button>
+          <button class="btn-nav" onclick="nextSongLine()">Next &#9654;</button>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <!-- Navigation -->
-  <section class="section">
-    <div class="nav-row">
-      <button class="btn-nav" onclick="prevChapter()">&#9664; Prev Ch</button>
-      <button class="btn-nav" onclick="prevVerse()">&#9664; Prev</button>
-      <button class="btn-nav" onclick="nextVerse()">Next &#9654;</button>
-      <button class="btn-nav" onclick="nextChapter()">Next Ch &#9654;</button>
-    </div>
-  </section>
+  <!-- Setlist Tab -->
+  <div id="tab-setlist" class="tab-content">
+    <section class="section">
+      <div class="section-label">Service Setlist</div>
+      <div id="setlist-items" class="setlist-items"></div>
+      <div class="setlist-empty" id="setlist-empty">No items in setlist. Add Bible passages or songs.</div>
+    </section>
+    <section class="section">
+      <div class="nav-row">
+        <button class="btn-nav" onclick="prevSetlistItem()">&#9664; Prev Item</button>
+        <button class="btn-nav" onclick="nextSetlistItem()">Next Item &#9654;</button>
+      </div>
+    </section>
+  </div>
 
-  <!-- Style Picker -->
-  <section class="section">
-    <div class="section-label">Display Style</div>
-    <div class="style-grid">
-      <button class="btn-style active" data-style="gradient" onclick="selectStyle('gradient')">Clean Gradient</button>
-      <button class="btn-style" data-style="solid" onclick="selectStyle('solid')">Solid Bar</button>
-      <button class="btn-style" data-style="frosted" onclick="selectStyle('frosted')">Frosted Glass</button>
-      <button class="btn-style" data-style="fullscreen" onclick="selectStyle('fullscreen')">Full Screen</button>
+  <!-- Display Settings (always visible) -->
+  <div class="display-settings">
+    <section class="section">
+      <div class="section-label">Display Style</div>
+      <div class="style-grid">
+        <button class="btn-style active" data-style="gradient" onclick="selectStyle('gradient')">Clean Gradient</button>
+        <button class="btn-style" data-style="solid" onclick="selectStyle('solid')">Solid Bar</button>
+        <button class="btn-style" data-style="frosted" onclick="selectStyle('frosted')">Frosted Glass</button>
+        <button class="btn-style" data-style="fullscreen" onclick="selectStyle('fullscreen')">Full Screen</button>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-label">Animation</div>
+      <div class="style-grid">
+        <button class="btn-anim active" data-anim="fade" onclick="selectAnimation('fade')">Fade</button>
+        <button class="btn-anim" data-anim="zoom" onclick="selectAnimation('zoom')">Zoom</button>
+        <button class="btn-anim" data-anim="slideUp" onclick="selectAnimation('slideUp')">Slide Up</button>
+        <button class="btn-anim" data-anim="scaleIn" onclick="selectAnimation('scaleIn')">Scale In</button>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-label">Background</div>
+      <div class="bg-controls">
+        <select id="bg-type" class="select" onchange="onBgTypeChange()">
+          <option value="none">None (Transparent)</option>
+          <option value="color">Solid Color</option>
+          <option value="image">Image URL</option>
+          <option value="video">Video URL</option>
+        </select>
+        <input type="text" id="bg-value" class="search-input bg-input" placeholder="Enter URL..." style="display:none" oninput="onBgValueChange()">
+        <input type="color" id="bg-color" class="bg-color-picker" value="#000000" style="display:none" oninput="onBgColorChange()">
+      </div>
+    </section>
+  </div>
+
+  <!-- Add Song Modal -->
+  <div id="add-song-modal" class="modal" style="display:none">
+    <div class="modal-content">
+      <h3>Add Song</h3>
+      <input type="text" id="new-song-title" class="search-input" placeholder="Song title">
+      <input type="text" id="new-song-author" class="search-input" placeholder="Author (optional)" style="margin-top:8px">
+      <textarea id="new-song-lyrics" class="lyrics-textarea" placeholder="Paste lyrics here...&#10;&#10;Separate sections with a blank line"></textarea>
+      <div class="modal-actions">
+        <button class="btn-nav" onclick="closeAddSongModal()">Cancel</button>
+        <button class="btn-nav btn-primary" onclick="saveSong()">Save</button>
+      </div>
     </div>
-  </section>
+  </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/search.js"></script>
+  <script src="/js/songs.js"></script>
+  <script src="/js/setlist.js"></script>
   <script src="/js/control.js"></script>
 </body>
 </html>

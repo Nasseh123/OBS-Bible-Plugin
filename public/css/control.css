@@ -283,3 +283,400 @@ body {
     flex: 1 1 45%;
   }
 }
+
+/* --- Tabs --- */
+.tabs {
+  display: flex;
+  background: #16213e;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: sticky;
+  top: 45px;
+  z-index: 99;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.tab.active {
+  color: #d4af37;
+  border-bottom-color: #d4af37;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- Song Controls --- */
+.song-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.song-controls .search-input {
+  flex: 1;
+}
+
+.btn-add {
+  padding: 10px 16px;
+  background: #d4af37;
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.song-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.song-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.song-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.song-item.active {
+  border-color: #d4af37;
+  background: rgba(212, 175, 55, 0.1);
+}
+
+.song-item-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.song-item-author {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.song-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.song-editor-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #d4af37;
+}
+
+.song-editor-author {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-top: 2px;
+}
+
+.song-editor-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-small {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.btn-danger {
+  color: #e74c3c;
+  border-color: rgba(231, 76, 60, 0.3);
+}
+
+.btn-primary {
+  background: #d4af37 !important;
+  color: #000 !important;
+  border-color: #d4af37 !important;
+  font-weight: 700;
+}
+
+.song-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.song-line {
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  font-family: Georgia, serif;
+  white-space: pre-wrap;
+}
+
+.song-line:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.song-line.active {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: #d4af37;
+  color: #d4af37;
+}
+
+/* --- Setlist --- */
+.setlist-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setlist-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.setlist-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.setlist-item.active {
+  border-color: #d4af37;
+  background: rgba(212, 175, 55, 0.1);
+}
+
+.setlist-item-type {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.setlist-item-type.bible {
+  background: rgba(52, 152, 219, 0.2);
+  color: #3498db;
+}
+
+.setlist-item-type.song {
+  background: rgba(212, 175, 55, 0.2);
+  color: #d4af37;
+}
+
+.setlist-item-label {
+  flex: 1;
+  font-size: 13px;
+}
+
+.setlist-item-remove {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 4px;
+}
+
+.setlist-empty {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.3);
+  padding: 30px;
+  font-size: 13px;
+}
+
+.display-settings {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 12px;
+  padding-top: 4px;
+}
+
+.btn-anim {
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  text-align: center;
+}
+
+.btn-anim.active {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: #d4af37;
+  color: #d4af37;
+}
+
+.bg-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bg-input {
+  padding: 10px 12px;
+}
+
+.bg-color-picker {
+  width: 100%;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+.pins-list, .history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pin-item, .history-item {
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.pin-item:hover, .history-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.pin-item {
+  border-color: rgba(212, 175, 55, 0.3);
+  color: #d4af37;
+}
+
+.btn-pin {
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-pin.pinned {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: #d4af37;
+  color: #d4af37;
+}
+
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.modal-content {
+  background: #1a1a2e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 20px;
+  width: 90%;
+  max-width: 400px;
+}
+
+.modal-content h3 {
+  color: #d4af37;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+
+.lyrics-textarea {
+  width: 100%;
+  height: 200px;
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 12px;
+  color: #fff;
+  font-size: 14px;
+  font-family: Georgia, serif;
+  resize: vertical;
+  outline: none;
+}
+
+.lyrics-textarea:focus {
+  border-color: #d4af37;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+
+.preview-secondary {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  line-height: 1.5;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+
+.preview-secondary:empty {
+  display: none;
+}
