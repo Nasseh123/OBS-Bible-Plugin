@@ -1,3 +1,20 @@
 <!DOCTYPE html>
-<html><head><title>OBS Bible - Display</title></head>
-<body><h1>Display - Coming Soon</h1></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>OBS Bible Display</title>
+  <link rel="stylesheet" href="/css/display.css">
+</head>
+<body>
+  <div id="overlay" class="overlay hidden">
+    <div id="verse-container" class="verse-container style-gradient">
+      <div id="reference" class="reference"></div>
+      <div id="verse-text" class="verse-text"></div>
+      <div id="decorative-line" class="decorative-line"></div>
+    </div>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/display.js"></script>
+</body>
+</html>

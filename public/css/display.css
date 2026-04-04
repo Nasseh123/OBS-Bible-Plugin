@@ -1,0 +1,192 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: transparent;
+  overflow: hidden;
+  width: 1920px;
+  height: 1080px;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.3s ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay.visible {
+  opacity: 1;
+}
+
+/* --- Style: Gradient Lower Third --- */
+.verse-container.style-gradient {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  padding: 60px 48px 36px;
+  transform: translateY(0);
+  transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+.overlay.hidden .verse-container.style-gradient {
+  transform: translateY(20px);
+}
+
+.style-gradient .reference {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.style-gradient .verse-text {
+  font-size: 28px;
+  color: #ffffff;
+  line-height: 1.6;
+  max-width: 1400px;
+}
+
+.style-gradient .decorative-line {
+  display: none;
+}
+
+/* --- Style: Solid Bar Lower Third --- */
+.verse-container.style-solid {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(30, 58, 95, 0.92);
+  border-top: 3px solid #d4af37;
+  padding: 28px 48px;
+  transform: translateY(0);
+  transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+.overlay.hidden .verse-container.style-solid {
+  transform: translateY(20px);
+}
+
+.style-solid .reference {
+  font-size: 14px;
+  color: #d4af37;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.style-solid .verse-text {
+  font-size: 28px;
+  color: #ffffff;
+  line-height: 1.6;
+  max-width: 1400px;
+}
+
+.style-solid .decorative-line {
+  display: none;
+}
+
+/* --- Style: Frosted Glass Lower Third --- */
+.verse-container.style-frosted {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 28px 48px;
+  transform: translateY(0);
+  transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+.overlay.hidden .verse-container.style-frosted {
+  transform: translateY(20px);
+}
+
+.style-frosted .reference {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.style-frosted .verse-text {
+  font-size: 28px;
+  color: #ffffff;
+  line-height: 1.6;
+  max-width: 1400px;
+}
+
+.style-frosted .decorative-line {
+  display: none;
+}
+
+/* --- Style: Full Screen Centered --- */
+.verse-container.style-fullscreen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px;
+  transition: opacity 0.3s ease-out;
+}
+
+.style-fullscreen .reference {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.style-fullscreen .verse-text {
+  font-size: 36px;
+  color: #ffffff;
+  line-height: 1.8;
+  text-align: center;
+  max-width: 1200px;
+}
+
+.style-fullscreen .decorative-line {
+  width: 60px;
+  height: 2px;
+  background: #d4af37;
+  margin-top: 30px;
+}
+
+/* --- Verse number superscripts --- */
+.verse-num {
+  font-size: 0.6em;
+  vertical-align: super;
+  color: rgba(255, 255, 255, 0.4);
+  margin-right: 2px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
